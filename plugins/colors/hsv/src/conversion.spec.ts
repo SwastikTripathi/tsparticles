@@ -26,4 +26,19 @@ describe("HsvColorManager", () => {
       expect(result).toMatchObject(expected);
     });
   }
+
+  it("should wrap a hue outside 0 to 360", () => {
+    expect(manager.handleColor({ value: { h: 480, s: 100, v: 100 } })).toMatchObject({ r: 0, g: 255, b: 0 });
+    expect(manager.handleColor({ value: { h: -120, s: 100, v: 100 } })).toMatchObject({ r: 0, g: 0, b: 255 });
+    expect(manager.handleColor({ value: { h: 720, s: 100, v: 100 } })).toMatchObject({ r: 255, g: 0, b: 0 });
+  });
+
+  it("should clamp saturation and value to 0 to 100", () => {
+    expect(manager.handleColor({ value: { h: 0, s: 100, v: 150 } })).toMatchObject({ r: 255, g: 0, b: 0 });
+    expect(manager.handleColor({ value: { h: 0, s: -50, v: 100 } })).toMatchObject({ r: 255, g: 255, b: 255 });
+  });
+
+  it("should parse an hsv string with a hue past 360", () => {
+    expect(manager.parseString("hsv(480°, 100%, 100%)")).toMatchObject({ r: 0, g: 255, b: 0, a: 1 });
+  });
 });

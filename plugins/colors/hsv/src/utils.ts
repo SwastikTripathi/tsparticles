@@ -159,10 +159,13 @@ export function hsvaToHsla(hsva: IHsva): IHsla {
 export function hsvToRgb(hsv: IHsv): IRgb {
   const result: IRgb = { b: 0, g: 0, r: 0 },
     phase = 60,
+    fullTurn = 360,
+    percentMin = 0,
+    // wrap the hue and clamp s and v, as hslToRgb does in the engine
     hsvPercent = {
-      h: hsv.h / phase,
-      s: hsv.s / percentDenominator,
-      v: hsv.v / percentDenominator,
+      h: (((hsv.h % fullTurn) + fullTurn) % fullTurn) / phase,
+      s: Math.min(Math.max(hsv.s, percentMin), percentDenominator) / percentDenominator,
+      v: Math.min(Math.max(hsv.v, percentMin), percentDenominator) / percentDenominator,
     },
     offset = 1,
     hPercentFactor = 2,
